@@ -34,6 +34,7 @@ interface FileCapture {
 
 type CapturedImage = MissingCapture | FileCapture
 
+const DEFAULT_DIFF_CONTEXT = 3
 const INLINE_UNCHANGED_LINES = 5
 
 interface CapturedResult {
@@ -185,7 +186,9 @@ function snapshotDiffs(
   oldText: string,
   newText: string,
 ): readonly ProducedFileDiff[] {
-  const patch = structuredPatch(path, path, oldText, newText, undefined, undefined, { context: 0 })
+  const patch = structuredPatch(path, path, oldText, newText, undefined, undefined, {
+    context: DEFAULT_DIFF_CONTEXT,
+  })
   return mergeNearbyHunks(patch.hunks).flatMap((hunk) => {
     const oldRange = lineRange(oldText, hunk.oldStart, hunk.oldLines)
     const newRange = lineRange(newText, hunk.newStart, hunk.newLines)

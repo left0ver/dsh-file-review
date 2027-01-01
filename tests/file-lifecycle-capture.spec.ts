@@ -94,6 +94,11 @@ describe('工具文件变更记录', () => {
         'lead-4',
         'lead-5',
         'lead-6',
+        'lead-7',
+        'lead-8',
+        'lead-9',
+        'lead-10',
+        'lead-11',
         'repeat',
         'five-1',
         'five-2',
@@ -101,12 +106,18 @@ describe('工具文件变更记录', () => {
         'five-4',
         'five-5',
         'second-old',
-        'six-1',
-        'six-2',
-        'six-3',
-        'six-4',
-        'six-5',
-        'six-6',
+        'gap-1',
+        'gap-2',
+        'gap-3',
+        'gap-4',
+        'gap-5',
+        'gap-6',
+        'gap-7',
+        'gap-8',
+        'gap-9',
+        'gap-10',
+        'gap-11',
+        'gap-12',
         'distant-old',
         'tail',
       ].join('\n') + '\n'
@@ -120,6 +131,11 @@ describe('工具文件变更记录', () => {
         'lead-4',
         'lead-5',
         'lead-6',
+        'lead-7',
+        'lead-8',
+        'lead-9',
+        'lead-10',
+        'lead-11',
         'changed',
         'five-1',
         'five-2',
@@ -127,12 +143,18 @@ describe('工具文件变更记录', () => {
         'five-4',
         'five-5',
         'second-new',
-        'six-1',
-        'six-2',
-        'six-3',
-        'six-4',
-        'six-5',
-        'six-6',
+        'gap-1',
+        'gap-2',
+        'gap-3',
+        'gap-4',
+        'gap-5',
+        'gap-6',
+        'gap-7',
+        'gap-8',
+        'gap-9',
+        'gap-10',
+        'gap-11',
+        'gap-12',
         'tail',
       ].join('\n') + '\n'
     await writeFile(join(root, 'edited.txt'), before)
@@ -150,15 +172,29 @@ describe('工具文件变更记录', () => {
         path: 'edited.txt',
         source: 'result',
         diffs: [
-          { path: 'edited.txt', oldText: '', newText: 'inserted\n', oldStart: 1, newStart: 1 },
           {
             path: 'edited.txt',
-            oldText: 'repeat\nfive-1\nfive-2\nfive-3\nfive-4\nfive-5\nsecond-old\n',
-            newText: 'changed\nfive-1\nfive-2\nfive-3\nfive-4\nfive-5\nsecond-new\n',
-            oldStart: 8,
-            newStart: 9,
+            oldText: 'repeat\nlead-1\nlead-2\n',
+            newText: 'inserted\nrepeat\nlead-1\nlead-2\n',
+            oldStart: 1,
+            newStart: 1,
           },
-          { path: 'edited.txt', oldText: 'distant-old\n', newText: '', oldStart: 21, newStart: 22 },
+          {
+            path: 'edited.txt',
+            oldText:
+              'lead-9\nlead-10\nlead-11\nrepeat\nfive-1\nfive-2\nfive-3\nfive-4\nfive-5\nsecond-old\ngap-1\ngap-2\ngap-3\n',
+            newText:
+              'lead-9\nlead-10\nlead-11\nchanged\nfive-1\nfive-2\nfive-3\nfive-4\nfive-5\nsecond-new\ngap-1\ngap-2\ngap-3\n',
+            oldStart: 10,
+            newStart: 11,
+          },
+          {
+            path: 'edited.txt',
+            oldText: 'gap-10\ngap-11\ngap-12\ndistant-old\ntail\n',
+            newText: 'gap-10\ngap-11\ngap-12\ntail\n',
+            oldStart: 29,
+            newStart: 30,
+          },
         ],
       },
     ])
@@ -183,7 +219,13 @@ describe('工具文件变更记录', () => {
         path: 'edited.txt',
         source: 'result',
         diffs: [
-          { path: 'edited.txt', oldText: 'before\n', newText: 'after\n', oldStart: 2, newStart: 2 },
+          {
+            path: 'edited.txt',
+            oldText: 'alpha\nbefore\nomega\n',
+            newText: 'alpha\nafter\nomega\n',
+            oldStart: 1,
+            newStart: 1,
+          },
         ],
       },
     ])
@@ -279,5 +321,49 @@ describe('工具文件变更记录', () => {
     expect(await readFile(join(root, 'destination.txt'), 'utf8')).toBe('after move\n')
     await expect(access(join(root, 'deleted.txt'))).rejects.toThrow()
     await expect(access(join(root, 'source.txt'))).rejects.toThrow()
+  })
+
+  it('默认在 diff hunk 前后保留 3 行上下文', async () => {
+    const root = await workspace()
+    const before =
+      [
+        'line-1',
+        'line-2',
+        'line-3',
+        'line-4',
+        'line-5',
+        'target-old',
+        'line-7',
+        'line-8',
+        'line-9',
+        'line-10',
+        'line-11',
+      ].join('\n') + '\n'
+    await writeFile(join(root, 'context.txt'), before)
+    const host = await createHost(root)
+    ctx = host.ctx
+    const { callId, result } = await executeTool(ctx, host.agent, 'edit', {
+      file_path: 'context.txt',
+      old_string: 'target-old',
+      new_string: 'target-new',
+    })
+    expect(result.isError).toBe(false)
+    expect(
+      markerFromContent(result.content, { rootCallId: callId, subCallId: callId })?.files,
+    ).toEqual([
+      {
+        path: 'context.txt',
+        source: 'result',
+        diffs: [
+          {
+            path: 'context.txt',
+            oldText: 'line-3\nline-4\nline-5\ntarget-old\nline-7\nline-8\nline-9\n',
+            newText: 'line-3\nline-4\nline-5\ntarget-new\nline-7\nline-8\nline-9\n',
+            oldStart: 3,
+            newStart: 3,
+          },
+        ],
+      },
+    ])
   })
 })
