@@ -45,9 +45,7 @@ describe('安装配置中的 apply_patch', () => {
         },
         {
           input: '*** Update File: original.txt\n@@\n-原始内容\n+修改内容',
-          expected: [
-            { path: 'original.txt', oldText: '原始内容\n', newText: '修改内容\n', kind: undefined },
-          ],
+          expected: [{ path: 'original.txt', oldText: before, newText: edited, kind: undefined }],
         },
         {
           input: '*** Update File: original.txt\n*** Move to: moved.txt\n@@\n-修改内容\n+移动内容',
